@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "lmfb",
+  "version": "${version}",
+  "name": "Load My Fxxking Books",
+  "description": "Prevents a single broken Patchouli entry or page from crashing an entire guidebook.",
+  "authors": [
+    "xm1221"
+  ],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      {
+        "value": "cn.xm1221.lmfb.fabric.LmfbFabric",
+        "adapter": "kotlin"
+      }
+    ]
+  },
+  "mixins": [
+    "lmfb-common.mixins.json",
+    "lmfb.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=${fabric_loader_version}",
+    "minecraft": "~${minecraft_version}",
+    "java": ">=17",
+    "architectury": ">=${architectury_version}",
+    "fabric-api": "*",
+    "fabric-language-kotlin": ">=${fabric_kotlin_version}",
+    "patchouli": "*"
+  }
+}

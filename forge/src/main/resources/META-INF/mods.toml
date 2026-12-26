@@ -1,0 +1,41 @@
+modLoader = "kotlinforforge"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "lmfb"
+version = "${version}"
+displayName = "Load My Fxxking Books"
+authors = "xm1221"
+displayTest = "IGNORE_ALL_VERSION"
+description = '''
+Prevents a single broken Patchouli entry or page from crashing an entire guidebook.
+'''
+
+[[dependencies.lmfb]]
+modId = "forge"
+mandatory = true
+versionRange = "[47,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.lmfb]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[1.20.1,1.21)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.lmfb]]
+modId = "architectury"
+mandatory = true
+versionRange = "[9.2.14,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.lmfb]]
+modId = "patchouli"
+mandatory = true
+versionRange = "*"
+ordering = "AFTER"
+side = "CLIENT"
