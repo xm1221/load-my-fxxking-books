@@ -9,6 +9,8 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Coerce;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import vazkii.patchouli.client.book.BookCategory;
 import vazkii.patchouli.client.book.BookContentLoader;
 import vazkii.patchouli.client.book.BookContentsBuilder;
@@ -31,13 +33,18 @@ public class BookContentsBuilderMixin {
     @Final
     private Map<ResourceLocation, BookCategory> categories;
 
+    @Inject(method = "loadFiles",at = @At("HEAD"))
+    private void loadBookContents(CallbackInfo ci){
+        LmfbError.clear(this.book.id);
+    }
+
     @WrapOperation(method = "load",at = @At(value = "INVOKE", target = "Lvazkii/patchouli/client/book/BookContentsBuilder$LoadFunc;load(Lvazkii/patchouli/common/book/Book;Lvazkii/patchouli/client/book/BookContentLoader;Lnet/minecraft/resources/ResourceLocation;Lnet/minecraft/resources/ResourceLocation;)Ljava/lang/Object;"))
    private Object lmfb$load(@Coerce Object instance, Book book, BookContentLoader bookContentLoader, ResourceLocation id1, ResourceLocation id2, Operation<Object> original){
         try {
             return original.call(instance, book, bookContentLoader, id1, id2);
         }
         catch (Exception e) {
-            LmfbError.record(book.id,"","",e);
+            LmfbError.record(book.id,"load",id1+"&"+id2,e);
             return null;
         }
     }
