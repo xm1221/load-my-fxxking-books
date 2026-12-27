@@ -1,0 +1,5 @@
+{
+  "type": "patchouli:text",
+  "title": "Page Load Error",
+  "text": "$(#9e2a2b)Page {{page}} failed to load.$()$(br2)$(bold){{error_type}}$()$(br){{error_message}}$(br2)$(#666666)Entry: {{entry}}$(br)See latest.log for full details.$()"
+}

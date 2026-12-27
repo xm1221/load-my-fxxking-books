@@ -7,6 +7,7 @@ modId = "lmfb"
 version = "${version}"
 displayName = "Load My Fxxking Books"
 authors = "xm1221"
+logoFile = "assets/lmfb/icon.png"
 displayTest = "IGNORE_ALL_VERSION"
 description = '''
 Prevents a single broken Patchouli entry or page from crashing an entire guidebook.

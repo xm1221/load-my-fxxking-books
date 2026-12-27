@@ -8,6 +8,7 @@
     "xm1221"
   ],
   "license": "MIT",
+  "icon": "assets/lmfb/icon.png",
   "environment": "client",
   "entrypoints": {
     "client": [

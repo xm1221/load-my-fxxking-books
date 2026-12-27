@@ -1,4 +1,8 @@
-# Load My Fxxking Books 
+<div align="center">
+
+<img src="common/src/main/resources/assets/lmfb/icon.png" alt="Load My Fxxking Books icon" width="160" />
+
+# Load My Fxxking Books (`lmfb`)
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-62B47A?style=flat-square)
 ![Loaders](https://img.shields.io/badge/Loaders-Fabric%20%7C%20Forge-4A90E2?style=flat-square)
@@ -7,7 +11,9 @@
 
 **不让一个坏条目毁掉整本 Patchouli 手册。**
 
-Patchouli 在加载手册时，只要任一分类、条目或页面报错，整本书都会直接变崩溃。 本项目会逐个拦截这些异常，保住所有正常内容，并把出错的页面替换成**可由资源包或模组自定义的错误提示页**。
+</div>
+
+Patchouli 在加载手册时，只要任一 JSON、分类、条目或页面报错，整本书都会直接变空。`lmfb` 会逐个拦截这些异常，保住所有正常内容，并把出错的页面替换成**可由资源包自定义的错误提示页**。
 
 > 客户端模组（Fabric / Forge 双端），服务端无需安装。
 
@@ -22,7 +28,7 @@ Patchouli 在加载手册时，只要任一分类、条目或页面报错，整�
 | 条目构建 | 整本书清空 | 同时从总表与所属分类移除坏条目 |
 | 单页构建（如物品 / 实体 ID 不存在） | 整本书清空 | 仅替换该页为错误提示页，同条目其余页照常可读 |
 
-错误详情统一记录到日志中，关键字搜索 `lmfb`。
+错误详情统一记录在 `latest.log`，关键字搜索 `lmfb`。
 
 ---
 
@@ -37,7 +43,7 @@ Patchouli 在加载手册时，只要任一分类、条目或页面报错，整�
    - 外部书：`patchouli_books/<book_path>/<lang>/error_page.json`
 2. **全局覆盖 / 内置默认**（当前语言 → `en_us`，内置 `en_us`、`zh_cn`）
    - `assets/lmfb/patchouli/<lang>/error_page.json`
-3. **最终兜底**：若上述 JSON 均缺失或自身损坏，自动回退到最小 `PageText`，不会崩溃。
+3. **最终兜底**：若上述 JSON 均缺失或自身损坏，自动回退到最小 `PageText`，不会二次崩书。
 
 ### 可用占位符
 
@@ -86,7 +92,13 @@ Patchouli 在加载手册时，只要任一分类、条目或页面报错，整�
 .\gradlew.bat :forge:runClient
 ```
 
-构建产物位于 `fabric/build/libs/` 与 `forge/build/libs/`（不含 `-dev-shadow` 和 `-sources` 的 jar 即为发布包）。
+发布包位于 `fabric/build/libs/lmfb-fabric-<version>.jar` 与 `forge/build/libs/lmfb-forge-<version>.jar`。
+
+---
+
+## 自动发版
+
+推送形如 `v*` 的 tag（例如 `v0.1.0`）会自动触发 GitHub Actions：构建 Fabric / Forge 双端 jar 并创建对应 GitHub Release 附带发布包。
 
 ---
 

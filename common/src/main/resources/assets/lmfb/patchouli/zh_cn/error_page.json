@@ -1,0 +1,5 @@
+{
+  "type": "patchouli:text",
+  "title": "页面加载失败",
+  "text": "$(#9e2a2b)第 {{page}} 页加载失败。$()$(br2)$(bold){{error_type}}$()$(br){{error_message}}$(br2)$(#666666)条目：{{entry}}$(br)完整堆栈请查看 latest.log。$()"
+}
