@@ -9,96 +9,98 @@
 ![Patchouli](https://img.shields.io/badge/Patchouli-1.20.1--84-8D6E63?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-lightgrey?style=flat-square)
 
-**不让一个坏条目毁掉整本 Patchouli 手册。**
+**Don't let one broken entry wipe an entire Patchouli book.**
+
+English | [简体中文](README_zh.md)
 
 </div>
 
-Patchouli 在加载手册时，只要任一 JSON、分类、条目或页面报错，整本书都会直接变空。`lmfb` 会逐个拦截这些异常，保住所有正常内容，并把出错的页面替换成**可由资源包自定义的错误提示页**。
+By default, if any JSON file, category, entry, or page throws while Patchouli builds a book, the whole book turns blank. `lmfb` isolates each failure, keeps every valid entry and page readable, and replaces broken pages with a **resource-pack-customizable error page**.
 
-> 客户端模组（Fabric / Forge 双端），服务端无需安装。
+> Client-side mod (Fabric & Forge). Not required on servers.
 
 ---
 
-## 工作方式
+## How It Works
 
-| 加载阶段 | 原本行为 | 安装 `lmfb` 后 |
+| Stage | Vanilla Patchouli | With `lmfb` |
 | --- | --- | --- |
-| JSON 读取与解析（分类 / 条目 / 模板） | 整本书清空 | 跳过坏文件并记录日志 |
-| 分类构建（如 `parent` 不存在） | 整本书清空 | 移除坏分类并记录日志 |
-| 条目构建 | 整本书清空 | 同时从总表与所属分类移除坏条目 |
-| 单页构建（如物品 / 实体 ID 不存在） | 整本书清空 | 仅替换该页为错误提示页，同条目其余页照常可读 |
+| JSON loading (categories / entries / templates) | Entire book emptied | Skips the broken file and logs it |
+| Category build (e.g. missing `parent`) | Entire book emptied | Removes the broken category and logs it |
+| Entry build | Entire book emptied | Removes the broken entry from both the registry and its category |
+| Page build (e.g. missing item / entity ID) | Entire book emptied | Replaces only that page with an error page; other pages stay readable |
 
-错误详情统一记录在 `latest.log`，关键字搜索 `lmfb`。
+Full stack traces are written to `latest.log` under the `lmfb` logger.
 
 ---
 
-## 自定义错误页（资源包 / 单书覆盖）
+## Custom Error Pages (Resource Pack / Per-Book)
 
-错误页走 Patchouli 原生 JSON 反序列化，支持 `patchouli:text`、`patchouli:image`、自定义模板等任意页面类型。
+Error pages are deserialized through Patchouli's own JSON pipeline, so any page type works (`patchouli:text`, `patchouli:image`, custom templates, etc.).
 
-### 查找优先级
+### Lookup Priority
 
-1. **当前书本自带**（当前语言 → `en_us`）
-   - 资源包书：`assets/<book_ns>/patchouli_books/<book_path>/<lang>/error_page.json`
-   - 外部书：`patchouli_books/<book_path>/<lang>/error_page.json`
-2. **全局覆盖 / 内置默认**（当前语言 → `en_us`，内置 `en_us`、`zh_cn`）
+1. **Per-book override** (current language → `en_us`)
+   - Resource-pack books: `assets/<book_ns>/patchouli_books/<book_path>/<lang>/error_page.json`
+   - External books: `patchouli_books/<book_path>/<lang>/error_page.json`
+2. **Global override / built-in default** (current language → `en_us`; ships with `en_us` and `zh_cn`)
    - `assets/lmfb/patchouli/<lang>/error_page.json`
-3. **最终兜底**：若上述 JSON 均缺失或自身损坏，自动回退到最小 `PageText`，不会二次崩书。
+3. **Final fallback**: if every JSON candidate is missing or broken, falls back to a minimal `PageText` so the error page itself cannot crash the book.
 
-### 可用占位符
+### Placeholders
 
-| 占位符 | 含义 |
+| Placeholder | Description |
 | --- | --- |
-| `{{book}}` | 书本 ID |
-| `{{entry}}` | 条目 ID |
-| `{{page}}` | 页码（从 1 开始） |
-| `{{page_index}}` | 页面索引（从 0 开始） |
-| `{{error_type}}` | 根异常类名 |
-| `{{error_message}}` | 根异常消息（已截断，完整堆栈见日志） |
+| `{{book}}` | Book ID |
+| `{{entry}}` | Entry ID |
+| `{{page}}` | 1-based page number |
+| `{{page_index}}` | 0-based page index |
+| `{{error_type}}` | Root exception simple class name |
+| `{{error_message}}` | Root exception message (truncated; full trace is in `latest.log`) |
 
-### 示例 `error_page.json`
+### Example `error_page.json`
 
 ```json
 {
   "type": "patchouli:text",
-  "title": "页面加载失败",
-  "text": "$(#9e2a2b)第 {{page}} 页加载失败。$()$(br2)$(bold){{error_type}}$()$(br){{error_message}}$(br2)$(#666666)条目：{{entry}}$(br)完整堆栈请查看 latest.log。$()"
+  "title": "Page Load Error",
+  "text": "$(#9e2a2b)Page {{page}} failed to load.$()$(br2)$(bold){{error_type}}$()$(br){{error_message}}$(br2)$(#666666)Entry: {{entry}}$(br)See latest.log for full details.$()"
 }
 ```
 
-占位符在 Gson AST 层替换，异常消息里的引号、反斜杠与换行不会破坏 JSON；`$(` 会自动转义为 `$ (`，避免意外触发格式化标签。
+Placeholders are substituted on the parsed Gson AST, so quotes, backslashes, and newlines inside exception messages never break JSON syntax. `$(` is escaped to `$ (` to avoid accidental Patchouli formatting injection.
 
 ---
 
-## 前置依赖
+## Dependencies
 
-| 平台 | 必需依赖 |
+| Loader | Required |
 | --- | --- |
-| **Fabric** | Fabric Loader `>=0.16.9`、Fabric API、Architectury API `>=9.2.14`、Fabric Language Kotlin `>=1.13.7+kotlin.2.2.21`、Patchouli |
-| **Forge** | Forge `>=47`、Architectury API `>=9.2.14`、Kotlin for Forge `>=4`、Patchouli |
+| **Fabric** | Fabric Loader `>=0.16.9`, Fabric API, Architectury API `>=9.2.14`, Fabric Language Kotlin `>=1.13.7+kotlin.2.2.21`, Patchouli |
+| **Forge** | Forge `>=47`, Architectury API `>=9.2.14`, Kotlin for Forge `>=4`, Patchouli |
 
 ---
 
-## 构建与运行
+## Build & Run
 
-需要 **JDK 17**。
+Requires **JDK 17**.
 
 ```powershell
-# 构建 common / fabric / forge
+# Build common / fabric / forge
 .\gradlew.bat :common:build :fabric:build :forge:build
 
-# 启动开发客户端
+# Launch dev client
 .\gradlew.bat :fabric:runClient
 .\gradlew.bat :forge:runClient
 ```
 
-发布包位于 `fabric/build/libs/lmfb-fabric-<version>.jar` 与 `forge/build/libs/lmfb-forge-<version>.jar`。
+Release jars are written to `fabric/build/libs/lmfb-fabric-<version>.jar` and `forge/build/libs/lmfb-forge-<version>.jar`.
 
 ---
 
-## 自动发版
+## Automated Releases
 
-推送形如 `v*` 的 tag（例如 `v0.1.0`）会自动触发 GitHub Actions：构建 Fabric / Forge 双端 jar 并创建对应 GitHub Release 附带发布包。
+Pushing a `v*` tag (e.g. `v0.1.0`) triggers GitHub Actions to build both Fabric and Forge jars and publish a GitHub Release automatically.
 
 ---
 
