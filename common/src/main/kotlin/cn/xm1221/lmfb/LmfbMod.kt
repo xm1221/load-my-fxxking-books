@@ -7,6 +7,7 @@ object LmfbMod {
     const val MOD_ID = "lmfb"
     val LOGGER: Logger = LoggerFactory.getLogger(MOD_ID)
 
+
     fun init() {
         LOGGER.info("Load My Fxxking Books initialized")
     }
